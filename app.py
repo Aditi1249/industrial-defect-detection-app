@@ -15,7 +15,19 @@ torch.set_num_threads(2)
 @st.cache_resource
 def load_model():
     MODEL = smp.UnetPlusPlus(encoder_name='efficientnet-b3', encoder_weights=None, in_channels=3, classes=4, activation=None)
-    MODEL.load_state_dict(torch.load(Path(__file__).with_name('best_unetplusplus_effb3.pth'), map_location='cpu', weights_only=True))
+    model_dir = Path(__file__).resolve().parent
+
+checkpoints = sorted(
+    model_dir.glob("best_unetplusplus_effb3*.pth")
+)
+
+if not checkpoints:
+    raise FileNotFoundError(
+        f"No U-Net++ checkpoint found. "
+        f"Available files: {[p.name for p in model_dir.iterdir()]}"
+    )
+
+checkpoint_path = checkpoints[0]
     return MODEL.to(DEVICE).eval()
 THRESHOLDS = [0.90, 0.90, 0.75, 0.75]
 AREAS = [100, 200, 200, 200]
